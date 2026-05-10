@@ -1,196 +1,195 @@
-<!DOCTYPE html>
-<html lang="ms">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ujian Sebutan Hana</title>
-    <style>
-        :root {
-            --primary: #4a90e2;
-            --success: #2ecc71;
-            --danger: #e74c3c;
-            --bg: #f4f7f6;
-        }
+  }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg);
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background-color: #fff9f0;
             display: flex;
             justify-content: center;
             align-items: center;
             height: 100vh;
             margin: 0;
+            overflow: hidden;
         }
 
-        .game-container {
-            background: white;
-            padding: 2rem;
-            border-radius: 15px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        #game-container {
+            width: 800px;
+            height: 600px;
+            background: linear-gradient(rgba(255,255,255,0.7), rgba(255,255,255,0.7)), 
+                        url('https://img.freepik.com/free-vector/interior-living-room-design-with-furniture_1308-88331.jpg'); /* Background Kartun */
+            background-size: cover;
+            border: 10px solid var(--primary-pink);
+            border-radius: 30px;
             text-align: center;
-            max-width: 600px;
-            width: 90%;
-        }
-
-        .progress {
-            font-weight: bold;
-            color: var(--primary);
-            margin-bottom: 10px;
+            position: relative;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            padding: 20px;
         }
 
         .sentence-box {
-            font-size: 1.5rem;
-            margin: 20px 0;
+            background: white;
             padding: 20px;
-            border: 2px dashed #ddd;
-            border-radius: 10px;
-            min-height: 80px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            border-radius: 20px;
+            margin: 50px auto;
+            width: 80%;
+            font-size: 28px;
+            border: 5px solid var(--soft-blue);
+            min-height: 50px;
         }
 
         .controls {
-            margin-top: 20px;
+            margin-top: 30px;
         }
 
         button {
             padding: 15px 30px;
-            font-size: 1.1rem;
+            font-size: 20px;
             cursor: pointer;
-            border: none;
             border-radius: 50px;
-            transition: all 0.3s;
-            background-color: var(--primary);
-            color: white;
+            border: none;
+            margin: 10px;
+            transition: transform 0.2s;
         }
 
-        button:disabled {
-            background-color: #ccc;
+        #mic-btn { background-color: var(--soft-blue); color: white; }
+        #mic-btn.recording { background-color: var(--button-red); animation: pulse 1s infinite; }
+
+        .feedback {
+            font-size: 50px;
+            height: 60px;
+            margin-top: 20px;
         }
 
-        button.recording {
-            background-color: var(--danger);
-            animation: pulse 1.5s infinite;
+        .score-board {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 24px;
+            background: white;
+            padding: 10px 20px;
+            border-radius: 15px;
         }
 
         @keyframes pulse {
             0% { transform: scale(1); }
-            50% { transform: scale(1.05); }
+            50% { transform: scale(1.1); }
             100% { transform: scale(1); }
         }
 
-        #feedback {
-            margin-top: 20px;
-            font-size: 1.2rem;
-            font-weight: bold;
-        }
-
-        .score-board {
-            margin-top: 15px;
-            font-size: 1rem;
-        }
+        .star { color: #ffd700; font-size: 60px; display: none; }
     </style>
 </head>
 <body>
 
-<div class="game-container">
-    <h2>🎮 Jom Sebut!</h2>
-    <div class="progress" id="step-info">Ayat 1 daripada 5</div>
+<div id="game-container">
+    <div class="score-board">Markah: <span id="score">0</span></div>
     
-    <div class="sentence-box" id="target-sentence">
-        Memuatkan...
+    <h2 style="color: #555;">MARI BIJAK MEMBACA!</h2>
+    
+    <div class="sentence-box" id="sentence-display">
+        Memuatkan ayat...
     </div>
+
+    <div class="feedback" id="feedback-icon"></div>
+    <div id="star-display" class="star">★</div>
 
     <div class="controls">
         <button id="mic-btn">🎤 Tekan & Sebut</button>
+        <p id="status-text">Klik butang untuk mula merakam.</p>
     </div>
-
-    <div id="feedback"></div>
-    <div class="score-board">Markah: <span id="score">0</span></div>
 </div>
 
 <script>
     const ayatList = [
         "Ini Hana.",
-        "Hana berusia lapan tahun.",
-        "Hana tinggal bersama ayah ibu abang dan adik perempuannya.",
-        "Adik Hana masih kecil. Umurnya empat tahun. Ibu dan ayah selalu menjaga adik.",
-        "Ayah selalu membaca buku cerita bersama adik. Manakala ibu pula selalu bermain anak patung bersama adik."
+        "Adik Hana masih kecil.",
+        "Umurnya empat tahun.",
+        "Ibu dan ayah selalu menjaga adik.",
+        "Ayah selalu membaca buku cerita bersama adik.",
+        "Abang juga suka menyanyi dengan adik.",
+        "Hana melihat mereka dari jauh.",
+        "Hana duduk diam di sudut bilik.",
+        "Hana berasa sedih.",
+        "Kini Hana tahu keluarganya menyayanginya Hana berasa gembira."
     ];
 
     let currentStep = 0;
     let score = 0;
 
+    const sentenceDisplay = document.getElementById('sentence-display');
     const micBtn = document.getElementById('mic-btn');
-    const targetDisplay = document.getElementById('target-sentence');
-    const feedback = document.getElementById('feedback');
+    const statusText = document.getElementById('status-text');
+    const feedbackIcon = document.getElementById('feedback-icon');
+    const starDisplay = document.getElementById('star-display');
     const scoreDisplay = document.getElementById('score');
-    const stepInfo = document.getElementById('step-info');
 
     // Setup Speech Recognition
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const recognition = new SpeechRecognition();
-
     recognition.lang = 'ms-MY';
     recognition.interimResults = false;
 
-    function updateDisplay() {
+    function loadSentence() {
         if (currentStep < ayatList.length) {
-            targetDisplay.innerText = ayatList[currentStep];
-            stepInfo.innerText = `Ayat ${currentStep + 1} daripada ${ayatList.length}`;
+            sentenceDisplay.innerText = ayatList[currentStep];
+            feedbackIcon.innerText = "";
+            starDisplay.style.display = "none";
         } else {
-            targetDisplay.innerText = "🎉 Tahniah! Anda hebat!";
-            micBtn.style.display = 'none';
-            stepInfo.innerText = "Selesai!";
+            sentenceDisplay.innerText = "TAHNIAH! Anda telah tamat.";
+            micBtn.style.display = "none";
         }
     }
 
     micBtn.addEventListener('click', () => {
         recognition.start();
         micBtn.classList.add('recording');
-        micBtn.innerText = "Mendengar...";
-        feedback.innerText = "";
+        statusText.innerText = "Sila baca ayat di atas...";
     });
 
     recognition.onresult = (event) => {
         micBtn.classList.remove('recording');
-        micBtn.innerText = "🎤 Tekan & Sebut";
-        
-        const result = event.results[0][0].transcript.toLowerCase().replace(/[.,]/g, "");
-        const target = ayatList[currentStep].toLowerCase().replace(/[.,]/g, "");
+        const transcript = event.results[0][0].transcript.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"");
+        const target = ayatList[currentStep].toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"");
 
-        // Logik perbandingan (Longgar sedikit untuk memudahkan murid)
-        if (result.includes(target) || target.includes(result)) {
-            feedback.innerHTML = "<span style='color: var(--success)'>✅ Betul! Syabas.</span>";
-            score += 20;
+        console.log("Dengar:", transcript);
+        console.log("Target:", target);
+
+        if (transcript.includes(target) || target.includes(transcript)) {
+            // JIKA BETUL
+            score += 10;
             scoreDisplay.innerText = score;
-            currentStep++;
+            feedbackIcon.innerText = "✅";
+            starDisplay.style.display = "block";
+            statusText.innerText = "Hebat! Bacaan anda betul.";
             
+            // Suara Tahniah
+            speak("TAHNIAH");
+
             setTimeout(() => {
-                feedback.innerText = "";
-                updateDisplay();
+                currentStep++;
+                loadSentence();
             }, 2000);
         } else {
-            feedback.innerHTML = "<span style='color: var(--danger)'>❌ Salah. Cuba sebut lagi sekali.</span>";
-            console.log("Dengar: " + result); // Untuk bantuan debug
+            // JIKA SALAH
+            feedbackIcon.innerText = "❌";
+            statusText.innerText = "Sila cuba lagi. Ulang semula rakaman.";
+            speak("Cuba lagi");
         }
     };
 
     recognition.onerror = () => {
         micBtn.classList.remove('recording');
-        micBtn.innerText = "🎤 Tekan & Sebut";
-        feedback.innerText = "Ralat: Mic tidak dikesan.";
+        statusText.innerText = "Ralat dikesan. Sila cuba lagi.";
     };
 
-    recognition.onspeechend = () => {
-        recognition.stop();
-        micBtn.classList.remove('recording');
-        micBtn.innerText = "🎤 Tekan & Sebut";
-    };
+    function speak(text) {
+        const msg = new SpeechSynthesisUtterance();
+        msg.text = text;
+        msg.lang = 'ms-MY';
+        window.speechSynthesis.speak(msg);
+    }
 
     // Mula permainan
-    updateDisplay();
+    loadSentence();
 
 </script>
 
